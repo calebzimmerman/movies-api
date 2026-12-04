@@ -10,5 +10,6 @@
     "strict": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": false
-  }
+  },
+  "include": ["types/express"]
 }
