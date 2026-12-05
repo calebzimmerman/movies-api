@@ -11,7 +11,7 @@ app.use(express.json());
 
 registerResponses(app);
 
-app.get('/', (req: Request, res: Response) => {
+app.get('/', (_req: Request, res: Response) => {
   res.json({ message: 'Server is running' });
 });
 

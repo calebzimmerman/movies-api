@@ -1,11 +1,17 @@
-import { findMovieByImbdId, findMovies } from "../repositories/movies.repository";
-import { findRatings } from "../repositories/ratings.repository";
+import { findMovieByImbdId, findMovies, Movie } from "../repositories/movies.repository";
+import { findRatings, Rating } from "../repositories/ratings.repository";
 
 interface MoviesFilters {
   page?: number
   releaseYear?: string
   genre?: string
 }
+
+type MovieDetails = Pick<Movie, 'imdbId' | 'title' | 'overview' | 'releaseDate' | 'budget' | 'runtime' | 'genres' | 'language' | 'productionCompanies'> & {
+  averageRating: number | null
+};
+
+type MovieSummary = Pick<Movie, 'imdbId' | 'title' | 'genres' | 'releaseDate' | 'budget'>;
 
 const PAGE_SIZE = 50;
 
@@ -21,7 +27,7 @@ const getTotalPages = (totalCount: number) => {
   return Math.ceil(totalCount / PAGE_SIZE);
 }
 
-const getAverageRating = (ratings: any[]) => {
+const getAverageRating = (ratings: Rating[]) => {
   if (ratings.length === 0) {
     return null;
   }
@@ -30,32 +36,31 @@ const getAverageRating = (ratings: any[]) => {
   return Math.round(average * 10) / 10; // Match the precision of individual ratings
 }
 
-export const listMovies = (filters: MoviesFilters) => {
+export const getMovieSummaries = (filters: MoviesFilters) => {
   const page = filters.page || 1;
   const { limit, offset } = getLimitAndoffSet(page, PAGE_SIZE);
   const moviesResult = findMovies({
     genre: filters.genre,
     releaseYear: filters.releaseYear
   }, offset, limit);
-  const movies = moviesResult.movies.map(({imdbId, title, genres, releaseDate, budget}) => ({imdbId, title, genres, releaseDate, budget}));
+  const movieSummaries: MovieSummary[] = moviesResult.movies.map(({imdbId, title, genres, releaseDate, budget}) => ({imdbId, title, genres, releaseDate, budget}));
   return {
     page,
     pageSize: PAGE_SIZE,
     totalPages: getTotalPages(moviesResult.totalCount),
-    movies
+    movies: movieSummaries
   };
 }
 
-export const getMovieDetails = (imbdId: string) => {
+export const getMovieDetails = (imbdId: string): MovieDetails => {
   const movie = findMovieByImbdId(imbdId);
-  const ratingsResult = findRatings({ movieId: movie.movieId as string }, 0, -1);
+  const ratingsResult = findRatings({ movieId: movie.movieId }, 0, -1);
 
   const averageRating = getAverageRating(ratingsResult.ratings);
-  movie.averageRating = averageRating;
   return {
-    imbdId: movie.imbdId,
+    imdbId: movie.imdbId,
     title: movie.title,
-    description: movie.description,
+    overview: movie.overview,
     releaseDate: movie.releaseDate,
     budget: movie.budget,
     runtime: movie.runtime,

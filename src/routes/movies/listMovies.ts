@@ -1,6 +1,6 @@
 import { Request, Response} from 'express';
 import { z } from 'zod';
-import { listMovies } from '../../services/movies.service';
+import { getMovieSummaries } from '../../services/movies.service';
 
 const listMoviesSchema = z.object({
   page: z.coerce.number().min(1).default(1),
@@ -18,9 +18,9 @@ export const handler = async (request: Request, response: Response) => {
 
     const userInput = inputResult.data;
 
-    const moviesResult = listMovies(userInput);
+    const {movies, page, pageSize, totalPages } = getMovieSummaries(userInput);
 
-    return response.paginatedSuccess(moviesResult.movies, moviesResult.page, moviesResult.pageSize, moviesResult.totalPages);
+    return response.paginatedSuccess(movies, page, pageSize, totalPages);
   } catch (error) {
     console.error('Error fetching movies:', error);
     return response.unexpectedError();

@@ -1,10 +1,33 @@
-import { SQLInputValue } from 'node:sqlite';
+import { SQLInputValue, SQLOutputValue } from 'node:sqlite';
 
 import { db } from './moviesDb';
 
 interface MovieFilters {
   releaseYear?: string
   genre?: string
+}
+
+interface ProductionCompany {
+  name: string
+  id: number
+}
+interface Genre {
+  id: number
+  name: string
+}
+export interface Movie {
+  movieId: string
+  imdbId: string
+  title: string
+  overview: string
+  productionCompanies: ProductionCompany[],
+  releaseDate: string
+  budget: number
+  revenue: number
+  runtime: number
+  language: string | null
+  genres: Genre[]
+  status: string
 }
 
 export const findMovies = (filters: MovieFilters, offset: number, limit: number) => {
@@ -52,7 +75,7 @@ export const findMovies = (filters: MovieFilters, offset: number, limit: number)
 
   const result = query.all(...params);
 
-  return { movies: result, totalCount};
+  return { movies: result as unknown as Movie[], totalCount};
 }
 
 export const findMovieByImbdId = (imbdId: string) => {
@@ -62,7 +85,7 @@ export const findMovieByImbdId = (imbdId: string) => {
     WHERE imdbId = ?
   `);
 
-  const result = query.all(imbdId);
+  const result = query.all(imbdId) as unknown as Movie[];
 
   return result[0];
 }

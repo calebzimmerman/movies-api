@@ -6,6 +6,10 @@ interface RatingsFilter {
   movieId?: string
 }
 
+export interface Rating {
+  rating: number
+}
+
 export const findRatings = (filters: RatingsFilter, offset: number, limit: number) => {
   const conditions: string[] = [];
   const params: SQLInputValue[] = [];
@@ -37,7 +41,7 @@ export const findRatings = (filters: RatingsFilter, offset: number, limit: numbe
     ${limitOffset};
   `);
 
-  const result = query.all(...params);
+  const result = query.all(...params) as unknown as Rating[];
 
   return { ratings: result, totalCount};
 }
