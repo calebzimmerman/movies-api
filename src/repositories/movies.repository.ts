@@ -1,6 +1,6 @@
 import { SQLInputValue } from 'node:sqlite';
 
-import { db, closeConnection } from './db';
+import { db } from './moviesDb';
 
 interface MovieFilters {
   releaseYear?: string
@@ -44,7 +44,7 @@ export const findMovies = (filters: MovieFilters, offset: number, limit: number)
 
   const query = db.prepare(`
     SELECT *
-    FROM main.movies
+    FROM movies
     ${whereClause}
     ORDER BY releaseDate DESC
     ${limitOffset};
@@ -53,4 +53,16 @@ export const findMovies = (filters: MovieFilters, offset: number, limit: number)
   const result = query.all(...params);
 
   return { movies: result, totalCount};
+}
+
+export const findMovieByImbdId = (imbdId: string) => {
+  const query = db.prepare(`
+    SELECT *
+    FROM movies
+    WHERE imdbId = ?
+  `);
+
+  const result = query.all(imbdId);
+
+  return result[0];
 }

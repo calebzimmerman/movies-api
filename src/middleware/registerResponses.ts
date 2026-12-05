@@ -13,7 +13,7 @@ const registerResponses = (app: Express) => {
       totalPages
     });
     res.badRequest = (message: string) => res.status(400).send(createErrorResponse(message));
-    res.notFound = (message: string) => res.status(404).send(createErrorResponse(message));
+    res.resourceNotFound = (message: string) => res.status(404).send(createErrorResponse(message));
     res.unexpectedError = () => res.status(500).send(createErrorResponse('Unexpected Application Error. This has been logged.'));
 
     next();
