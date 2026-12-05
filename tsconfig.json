@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["types/express"]
+  "include": ["src/**/*", "types/express"]
 }

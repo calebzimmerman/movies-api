@@ -18,7 +18,7 @@ export const handler = async (request: Request, response: Response) => {
 
     const userInput = inputResult.data;
 
-    const {movies, page, pageSize, totalPages } = getMovieSummaries(userInput);
+    const { movies, page, pageSize, totalPages } = getMovieSummaries(userInput);
 
     return response.paginatedSuccess(movies, page, pageSize, totalPages);
   } catch (error) {

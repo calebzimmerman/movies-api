@@ -6,10 +6,10 @@ const createErrorResponse = (response: any) => ({error: response});
 const registerResponses = (app: Express) => {
   app.use((__req: Request, res: Response, next: NextFunction) => {
     res.success = (body: any) => res.status(200).send(createSuccessResponse(body));
-    res.paginatedSuccess = (body: any, page: number, pageCount: number, totalPages: number) => res.status(200).send({
+    res.paginatedSuccess = (body: any, page: number, pageSize: number, totalPages: number) => res.status(200).send({
       data: body,
       page,
-      pageCount,
+      pageSize,
       totalPages
     });
     res.badRequest = (message: string) => res.status(400).send(createErrorResponse(message));

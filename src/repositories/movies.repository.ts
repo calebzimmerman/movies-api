@@ -30,6 +30,27 @@ export interface Movie {
   status: string
 }
 
+const rowToMovieMapper = (row: Record<string, SQLOutputValue>): Movie => {
+  let genres, productionCompanies;
+  try {
+    genres = JSON.parse(row.genres as string);
+  } catch {
+    genres = row.genres
+  }
+
+  try {
+    productionCompanies = JSON.parse(row.productionCompanies as string);
+  } catch {
+    productionCompanies = row.productionCompanies
+  }
+
+  return {
+    ...row,
+    genres,
+    productionCompanies
+  } as unknown as Movie;
+}
+
 export const findMovies = (filters: MovieFilters, offset: number, limit: number) => {
   const conditions: string[] = [];
   const params: SQLInputValue[] = [];
@@ -75,7 +96,7 @@ export const findMovies = (filters: MovieFilters, offset: number, limit: number)
 
   const result = query.all(...params);
 
-  return { movies: result as unknown as Movie[], totalCount};
+  return { movies: result.map(rowToMovieMapper), totalCount};
 }
 
 export const findMovieByImbdId = (imbdId: string) => {
@@ -85,7 +106,7 @@ export const findMovieByImbdId = (imbdId: string) => {
     WHERE imdbId = ?
   `);
 
-  const result = query.all(imbdId) as unknown as Movie[];
+  const result = query.all(imbdId);
 
-  return result[0];
+  return result[0] ? rowToMovieMapper(result[0]) : null;
 }

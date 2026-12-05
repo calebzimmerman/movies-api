@@ -52,11 +52,15 @@ export const getMovieSummaries = (filters: MoviesFilters) => {
   };
 }
 
-export const getMovieDetails = (imbdId: string): MovieDetails => {
+export const getMovieDetails = (imbdId: string): MovieDetails | null => {
   const movie = findMovieByImbdId(imbdId);
-  const ratingsResult = findRatings({ movieId: movie.movieId }, 0, -1);
+  if (!movie) {
+    return null;
+  }
 
+  const ratingsResult = findRatings({ movieId: movie.movieId }, 0, -1);
   const averageRating = getAverageRating(ratingsResult.ratings);
+
   return {
     imdbId: movie.imdbId,
     title: movie.title,
