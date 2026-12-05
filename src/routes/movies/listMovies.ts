@@ -1,9 +1,10 @@
 import { Request, Response} from 'express';
 import { z } from 'zod';
+import { listMovies } from '../../services/movies.service';
 
 const listMoviesSchema = z.object({
   page: z.coerce.number().min(1).default(1),
-  yearReleased: z.string().optional(),
+  releaseYear: z.string().optional(),
   genre: z.string().optional(),
 });
 
@@ -17,9 +18,11 @@ export const handler = async (request: Request, response: Response) => {
 
     const userInput = inputResult.data;
 
-    return response.success(userInput);
+    const moviesResult = listMovies(userInput);
+
+    return response.paginatedSuccess(moviesResult.movies, moviesResult.page, moviesResult.pageSize, moviesResult.totalPages);
   } catch (error) {
-    console.error('Error listing movies:', error);
+    console.error('Error fetching movies:', error);
     return response.unexpectedError();
   }
 };
